@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tela 7 — Mês 6: Enigma Fofo</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <h1>Mês 6</h1>
+  <div class="container">
+    <!-- Topo: 4 imagens lado a lado -->
+    <div class="galeria galeria-4">
+      <img src="imagens/tela7-1.jpg" alt="tela7-1" class="gal-img">
+      <img src="imagens/tela7-2.jpg" alt="tela7-2" class="gal-img">
+      <img src="imagens/tela7-3.jpg" alt="tela7-3" class="gal-img">
+      <img src="imagens/tela7-4.jpg" alt="tela7-4" class="gal-img">
+    </div>
+
+    <div class="question-text">
+      <p>Amor, nesse desafio você terá que decifrar um pequeno enigma sobre uma das primeiras rotinas nossas — uma que mantemos até hoje.
+      Afinal, constância também é uma das características incríveis que temos juntos hehehe 💕</p>
+
+      <p>“Sou cremoso e relaxante, às vezes desconfortável, mas presente em todas as suas noites.”</p>
+    </div>
+
+    <!-- Campo de resposta -->
+    <div id="quiz" class="quiz" style="margin-top:1rem;">
+      <input type="text" id="resposta" placeholder="Digite sua resposta" style="max-width:360px;padding:0.5rem;border-radius:8px;border:1px solid #ddd;">
+      <button id="verificar" class="btn" style="margin-left:0.5rem;">Verificar</button>
+
+      <div id="feedback" style="margin-top:0.75rem;font-weight:600;color:var(--text);"></div>
+
+      <div id="correctArea" hidden style="margin-top:1rem;text-align:center;">
+        <img id="seboImg" class="foto foto-pequena" src="imagens/tela7sebo.jpeg" alt="sebo" style="margin-bottom:0.75rem;">
+        <p id="successMsg" style="font-weight:700;">Acertou, amor! Nosso famoso sebo hehehe ❤️</p>
+        <a href="tela8.html" class="btn" style="margin-top:0.5rem;display:inline-block;">Próxima tela</a>
+      </div>
+    </div>
+
+    <div class="navegacao">
+      <a href="tela6.html" class="nav-btn">Voltar</a>
+    </div>
+  </div>
+
+  <style>
+    /* Pequenos ajustes locais para sombra e responsividade das imagens */
+    .galeria-4 .gal-img{box-shadow:0 8px 20px rgba(120,90,160,0.08);border-radius:8px}
+    @media (max-width:560px){
+      .galeria-4{display:flex;gap:0.75rem;justify-content:center;align-items:center;flex-wrap:wrap}
+      .galeria-4 .gal-img{width:48%;height:140px;object-fit:cover}
+    }
+    @media (min-width:561px){
+      .galeria-4{display:flex;gap:0.75rem;justify-content:center;align-items:center}
+      .galeria-4 .gal-img{width:23%;height:160px;object-fit:cover}
+    }
+  </style>
+
+  <script>
+    (function(){
+      const input = document.getElementById('resposta');
+      const btn = document.getElementById('verificar');
+      const feedback = document.getElementById('feedback');
+      const correctArea = document.getElementById('correctArea');
+
+      function clean(s){
+        if(!s) return '';
+        return s.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g,'').toLowerCase();
+      }
+
+      function isCorrect(val){
+        return clean(val) === 'sebo';
+      }
+
+      btn.addEventListener('click', function(){
+        const val = input.value || '';
+        if(isCorrect(val)){
+          // mostrar acerto
+          feedback.textContent = '';
+          input.style.display = 'none';
+          btn.style.display = 'none';
+          correctArea.hidden = false;
+        } else {
+          feedback.textContent = 'Não é isso, amor! Pensa com carinho e tenta de novo 😅';
+          input.value = '';
+          input.focus();
+        }
+      });
+
+      input.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ btn.click(); } });
+    })();
+  </script>
+</body>
+</html>

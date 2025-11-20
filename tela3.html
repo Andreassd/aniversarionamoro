@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tela 3 — Mês 2: Caça Palavras</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <h1>Mês 2</h1>
+  <div class="container">
+    <!-- Galeria com 3 imagens (mesmo formato da tela anterior) -->
+    <div class="galeria">
+      <img src="imagens/tela3-1.jpg" alt="momento 1" class="gal-img">
+      <img src="imagens/tela3-2.jpg" alt="momento 2" class="gal-img">
+      <img src="imagens/tela3-3.jpg" alt="momento 3" class="gal-img">
+    </div>
+
+    <!-- Frase do puzzle -->
+    <div class="texto-puzzle">
+      <p>Nosso segundo mês juntos e também nosso primeiro Natal. Eu estava cada vez mais encantado pela mulher por quem me apaixonei. Aos poucos fui conhecendo um pouquinho mais sobre você… e me apaixonando por cada detalhe novo que eu descobria.</p>
+      <p>Então, escondi aqui embaixo três características suas que eu amo:</p>
+    </div>
+
+    <!-- Caça-palavras 10x10 (100 caracteres) -->
+    <div class="wordsearch" id="wordsearch" aria-label="Caça-palavras">
+      <!-- grid será gerado por JS -->
+    </div>
+
+  <div class="info-palavras">Palavras encontradas: <span id="palavras-encontradas"></span></div>
+
+    <div class="navegacao">
+      <a href="tela2.html" class="nav-btn">Voltar</a>
+      <!-- link travado até encontrar as palavras -->
+      <a href="tela4.html" class="nav-btn locked" id="proximaLink" aria-disabled="true">Próxima</a>
+    </div>
+  </div>
+</body>
+</html>

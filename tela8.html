@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tela 8 — Mês 7: Labirinto</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <h1>Mês 7</h1>
+  <div class="container">
+    <!-- 2. Imagens do topo -->
+    <div class="galeria galeria-4" aria-hidden="false">
+      <img src="imagens/tela8-1.jpg" alt="tela8-1" class="gal-img">
+      <img src="imagens/tela8-2.jpg" alt="tela8-2" class="gal-img">
+      <img src="imagens/tela8-3.jpg" alt="tela8-3" class="gal-img">
+      <img src="imagens/tela8-4.jpg" alt="tela8-4" class="gal-img">
+    </div>
+
+    <!-- 3. Texto explicativo abaixo das imagens -->
+    <div class="question-text">
+      <p>Assim como no nosso primeiro encontro, quando nossos corações finalmente se encontraram, agora você vai ter que repetir essa façanha hehehe.</p>
+      <p>Use as setas do teclado para fazer nosso coração encontrar o outro.</p>
+      <p>Confio em você, meu amor ❤️ hehe</p>
+    </div>
+
+    <!-- 4. Labirinto -->
+    <div class="maze-wrapper">
+      <div id="maze" class="maze" aria-label="Labirinto do Amor" role="grid"></div>
+      <div id="win" class="win" hidden>
+        <p class="win-msg">Você conseguiu, meu amor! Nossos corações se encontraram outra vez ❤️</p>
+        <a href="tela9.html" class="btn">Próxima tela</a>
+      </div>
+      <div id="burst" class="burst" aria-hidden="true"></div>
+    </div>
+
+    <div class="navegacao">
+      <a href="tela7.html" class="nav-btn">Voltar</a>
+    </div>
+  </div>
+
+  <style>
+    /* Galeria padronizada (4 imagens) */
+    .galeria-4{display:flex;gap:0.75rem;justify-content:center;align-items:center;flex-wrap:nowrap;margin-bottom:1rem}
+    .galeria-4 .gal-img{width:23%;height:160px;object-fit:cover;border-radius:8px;border:1px solid rgba(0,0,0,0.06);box-shadow:0 8px 20px rgba(120,90,160,0.08)}
+    @media (max-width:560px){
+      .galeria-4{flex-wrap:wrap}
+      .galeria-4 .gal-img{width:48%;height:140px}
+    }
+
+    /* Labirinto */
+    .maze-wrapper{display:flex;flex-direction:column;align-items:center;gap:0.75rem;margin-top:0.5rem}
+    .maze{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;width:min(90vw, 540px);}
+    .cell{aspect-ratio:1/1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;user-select:none}
+    .wall{background:#ede7f6;border:2px solid rgba(120,90,160,0.06)}
+    .path{background:#ffffff;border:2px solid rgba(120,90,160,0.06);box-shadow:0 3px 10px rgba(120,90,160,0.05) inset}
+    .player{background:#fff0f6;border:2px solid rgba(192,132,252,0.9)}
+    .goal{background:#f0fff4;border:2px solid rgba(16,185,129,0.5)}
+    .win{margin-top:0.5rem;text-align:center}
+    .win-msg{font-weight:700;color:var(--accent);margin-bottom:0.5rem}
+
+    /* Efeito opcional: explosão de corações */
+    .burst{position:relative;width:min(90vw,540px);height:0;}
+    .heart{position:absolute;left:50%;transform:translateX(-50%);font-size:1.25rem;opacity:0;animation:float 1.2s ease-out forwards}
+    @keyframes float{
+      0%{opacity:0;transform:translate(-50%, 0) scale(0.8)}
+      20%{opacity:1}
+      100%{opacity:0;transform:translate(-50%, -120px) scale(1.4)}
+    }
+  </style>
+
+  <script>
+    (function(){
+      // 15x15: W = parede, . = caminho
+      // S = início (jogador), G = objetivo
+      const layout = [
+        'WWWWWWWWWWWWWWW',
+        'WS..W.....W...W',
+        'W.W.W.WWW.W.W.W',
+        'W.W...W.W...W.W',
+        'W.WWWW.W.WWW.WW',
+        'W.....W.W...W.W',
+        'WWW.WWW.W.W.W.W',
+        'W...W...W.W...W',
+        'W.W.WWWWW.W.WWW',
+        'W.W.....W.W...W',
+        'W.W.WWW.W.W.W.W',
+        'W...W...W...W.W',
+        'WWW.W.WWWWW.W.W',
+        'W...W.......W.G',
+        'WWWWWWWWWWWWWWW'
+      ];
+
+      const rows = layout.length;
+      const cols = layout[0].length;
+      const mazeEl = document.getElementById('maze');
+      const winEl = document.getElementById('win');
+      const burstEl = document.getElementById('burst');
+
+      let player = { r: 1, c: 1 };
+      let goal = { r: 13, c: 13 };
+
+      function isWall(r,c){ return layout[r][c] === 'W'; }
+      function isInside(r,c){ return r>=0 && r<rows && c>=0 && c<cols; }
+
+      function render(){
+        mazeEl.innerHTML = '';
+        for(let r=0;r<rows;r++){
+          for(let c=0;c<cols;c++){
+            const ch = layout[r][c];
+            const cell = document.createElement('div');
+            cell.className = 'cell ' + (ch==='W' ? 'wall' : 'path');
+            cell.setAttribute('role','gridcell');
+            cell.setAttribute('aria-label', ch==='W' ? 'Parede' : 'Caminho');
+            if(r===player.r && c===player.c){
+              cell.classList.remove('path');
+              cell.classList.add('player');
+              cell.textContent = '❤️';
+              cell.setAttribute('aria-label','Coração jogador');
+            } else if(r===goal.r && c===goal.c){
+              cell.classList.remove('path');
+              cell.classList.add('goal');
+              cell.textContent = '💖';
+              cell.setAttribute('aria-label','Coração objetivo');
+            }
+            mazeEl.appendChild(cell);
+          }
+        }
+      }
+
+      function tryMove(dr, dc){
+        const nr = player.r + dr;
+        const nc = player.c + dc;
+        if(!isInside(nr,nc) || isWall(nr,nc)) return; // bloqueia parede
+        player = { r: nr, c: nc };
+        render();
+        checkWin();
+      }
+
+      function checkWin(){
+        if(player.r === goal.r && player.c === goal.c){
+          // vitória
+          document.removeEventListener('keydown', onKey);
+          winEl.hidden = false;
+          burstHearts();
+        }
+      }
+
+      function burstHearts(){
+        burstEl.innerHTML = '';
+        for(let i=0;i<18;i++){
+          const h = document.createElement('div');
+          h.className = 'heart';
+          h.textContent = Math.random() < 0.5 ? '❤️' : '💖';
+          h.style.bottom = '0';
+          h.style.left = (40 + Math.random()*20) + '%';
+          h.style.animationDelay = (Math.random()*0.6).toFixed(2) + 's';
+          h.style.fontSize = (1 + Math.random()*0.8) + 'rem';
+          burstEl.appendChild(h);
+          // auto-clean after animation
+          setTimeout(()=>{ h.remove(); }, 1600);
+        }
+      }
+
+      function onKey(e){
+        const k = e.key;
+        if(k.startsWith('Arrow')) e.preventDefault();
+        if(k === 'ArrowUp') return tryMove(-1, 0);
+        if(k === 'ArrowDown') return tryMove(1, 0);
+        if(k === 'ArrowLeft') return tryMove(0, -1);
+        if(k === 'ArrowRight') return tryMove(0, 1);
+      }
+
+      document.addEventListener('keydown', onKey);
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tela 2 — Mês 1: Senha</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <h1>Mês 1</h1>
+  <div class="container">
+    <!-- Galeria com 3 imagens lado a lado -->
+    <div class="galeria">
+      <img src="imagens/tela2-1.jpg" alt="momento 1" class="gal-img">
+      <img src="imagens/tela2-2.jpg" alt="momento 2" class="gal-img">
+      <img src="imagens/tela2-3.jpg" alt="momento 3" class="gal-img">
+    </div>
+
+    <!-- Texto (corrigido ortograficamente e pontuado) -->
+    <div class="texto-puzzle">
+      <p>Nossa primeira mês juntos, hehehe.</p>
+      <p>No dia 1 nos encontramos pela primeira vez — eu todo desconcertado, passando mal no carro, e você sem saber o que fazer, kkkk. Ficamos perdidos no shopping tentando achar o cinema... Quando me dei conta, já estava completamente apaixonado!</p>
+      <p>Foi tão rápido que senti uma mistura de emoções e, a que mais se sobressaiu, com certeza, foi a felicidade.</p>
+      <p>Então nos vimos no dia seguinte e no outro... até que já estávamos loucos um pelo outro; íamos esperar, mas...</p>
+      <p>No dia 20 daquele mês oficializamos aquilo que seria um símbolo do início da fase mais incrível da minha vida.</p>
+      <p>E foi naquele <em>(digite a senha)</em> que oficializamos nosso namoro, hehehe.</p>
+    </div>
+
+    <!-- Formulário de senha -->
+    <form id="senha-form" class="senha-form" aria-label="Formulário de senha">
+      <label for="senha">Digite a senha para continuar</label>
+      <div class="campo-senha">
+        <input id="senha" name="senha" type="password" placeholder="Digite a senha" required>
+        <button type="submit" class="btn">Enviar</button>
+      </div>
+      <p id="mensagem" class="mensagem" aria-live="polite"></p>
+    </form>
+
+    <div class="navegacao">
+      <a href="index.html" class="nav-btn">Voltar</a>
+      <!-- link travado até a senha ser correta -->
+      <a href="tela3.html" class="nav-btn locked" id="proximaLink" aria-disabled="true">Próxima</a>
+    </div>
+  </div>
+</body>
+</html>

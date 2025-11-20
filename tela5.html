@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tela 5 — Mês 4: Múltipla Escolha</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <h1>Mês 4</h1>
+  <div class="container">
+  <!-- Imagem topo (padronizada) -->
+  <img src="imagens/tela5.jpg" alt="Foto fevereiro" class="foto foto-pequena">
+
+    <div class="question-text">
+      <p>Você deve estar se perguntando: “Por que essa foto com você bem assustada e eu com o meu cabelo estranhamente esquisito?” kkkkk
+      Essa foi a nossa única foto juntos no mês de fevereiro — e que mês turbulento, diga-se de passagem!</p>
+
+      <p>Me mudei de casa, nasceram os piquituchos, precisei resolver várias coisas da mudança, da casa… e ainda estávamos envolvidos em um projeto hehehe.</p>
+
+      <p>Mesmo sem termos registrado quase nada, esse mês não deixou de ser incrível como todos os outros.
+      E nele, uma característica que eu amo na nossa relação se destacou ainda mais: a nossa parceria!</p>
+
+      <p><strong>Agora você precisa lembrar: em qual projeto nós trabalhamos no mês de fevereiro?</strong></p>
+    </div>
+
+    <div id="quiz" class="quiz">
+      <div class="options" id="options">
+        <button class="btn option-btn" data-answer="a">a) Poço</button>
+        <button class="btn option-btn" data-answer="b">b) Pirâmide</button>
+        <button class="btn option-btn" data-answer="c">c) Trailer do jogo</button>
+        <button class="btn option-btn" data-answer="d">d) Roleta</button>
+      </div>
+
+      <div id="result" class="result" hidden>
+        <p id="resultMsg" class="result-msg"></p>
+  <img id="resultImg" class="foto foto-pequena result-img" alt="Projeto" hidden>
+        <div id="resultButtons" class="result-buttons"></div>
+      </div>
+    </div>
+
+    <div class="navegacao">
+      <a href="tela4.html" class="nav-btn">Voltar</a>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const options = document.getElementById('options');
+      const result = document.getElementById('result');
+      const resultMsg = document.getElementById('resultMsg');
+      const resultImg = document.getElementById('resultImg');
+      const resultButtons = document.getElementById('resultButtons');
+
+      function resetQuiz(){
+        // show options, hide result
+        options.style.display = '';
+        result.hidden = true;
+        resultMsg.textContent = '';
+        resultImg.hidden = true;
+        resultImg.src = '';
+        resultButtons.innerHTML = '';
+        // re-enable buttons
+        document.querySelectorAll('.option-btn').forEach(b=>{ b.disabled = false; b.style.opacity = ''; });
+      }
+
+      function showCorrect(){
+        options.style.display = 'none';
+        result.hidden = false;
+        resultMsg.textContent = 'Isso mesmo! Nossa pirâmide hehehe ❤️';
+        resultImg.src = 'imagens/tela5-1.jpg';
+        resultImg.hidden = false;
+        // próxima
+        const a = document.createElement('a');
+        a.href = 'tela6.html';
+        a.className = 'btn';
+        a.textContent = 'Próxima tela';
+        resultButtons.appendChild(a);
+      }
+
+      function showIncorrect(){
+        options.style.display = 'none';
+        result.hidden = false;
+        resultMsg.textContent = 'Resposta incorreta! Tente novamente 😅';
+        resultImg.hidden = true;
+        // tentar novamente button
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.textContent = 'Tentar novamente';
+        btn.addEventListener('click', function(){ resetQuiz(); });
+        resultButtons.appendChild(btn);
+      }
+
+      options.addEventListener('click', function(e){
+        const btn = e.target.closest('.option-btn');
+        if(!btn) return;
+        // disable all buttons
+        document.querySelectorAll('.option-btn').forEach(b=>{ b.disabled = true; b.style.opacity = '0.6'; });
+        const ans = btn.getAttribute('data-answer');
+        if(ans === 'b'){
+          showCorrect();
+        } else {
+          showIncorrect();
+        }
+      });
+
+      // initialize
+      resetQuiz();
+    })();
+  </script>
+</body>
+</html>

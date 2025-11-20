@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tela 9 — Mês 8: Jogo da Memória</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <h1>Mês 8</h1>
+  <div class="container">
+    <!-- 2. Texto inicial -->
+    <div class="question-text">
+      <p>Sem fotos dessa vez, amor kkkkk.</p>
+      <p>Agora, para ver nossas fotos, você vai precisar trabalhar a sua memória e decorar onde está cada par hehehe.</p>
+      <p>As fotos são bem aleatórias: nós dois juntos, você maravilhosa me mandando foto e me deixando ainda mais apaixonado, e também nossas bobeiras.</p>
+      <p>Cada uma delas é especial do seu jeito e me faz lembrar alguns dos motivos pelos quais eu te amo tanto!</p>
+    </div>
+
+    <!-- 3. Jogo da Memória -->
+    <div class="memory-game-wrapper">
+      <div id="memoryGame" class="memory-game" role="region" aria-label="Jogo da Memória"></div>
+      
+      <div id="victory" class="victory" hidden>
+        <p class="victory-msg">Parabéns meu amor hehe Vamos para a próxima!❤️</p>
+        <a href="tela10.html" class="btn">Próxima tela</a>
+      </div>
+      
+      <div id="heartBurst" class="burst" aria-hidden="true"></div>
+    </div>
+
+    <div class="navegacao">
+      <a href="tela8.html" class="nav-btn">Voltar</a>
+    </div>
+  </div>
+
+  <style>
+    /* Jogo da Memória */
+    .memory-game-wrapper{display:flex;flex-direction:column;align-items:center;gap:1rem;margin-top:1.5rem}
+    .memory-game{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(90vw,640px);perspective:1000px}
+    
+    .card{position:relative;aspect-ratio:3/4;cursor:pointer;transform-style:preserve-3d;transition:transform 0.5s ease;border-radius:10px}
+    .card.flipped{transform:rotateY(180deg)}
+    .card.matched{pointer-events:none;opacity:0.8}
+    
+    .card-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:10px;overflow:hidden;box-shadow:0 6px 18px rgba(120,90,160,0.12)}
+    .card-face img{width:100%;height:100%;object-fit:cover}
+    
+    .card-back{transform:rotateY(0deg)}
+    .card-front{transform:rotateY(180deg)}
+    
+    .victory{margin-top:1rem;text-align:center}
+    .victory-msg{font-weight:700;color:var(--accent);margin-bottom:0.75rem;font-size:1.15rem}
+    
+    /* Responsivo: 2x4 em celular */
+    @media (max-width:560px){
+      .memory-game{grid-template-columns:repeat(2,1fr);width:min(90vw,360px)}
+    }
+    
+    /* Animação de corações subindo */
+    .burst{position:relative;width:min(90vw,640px);height:0}
+    .heart-float{position:absolute;left:50%;transform:translateX(-50%);font-size:1.5rem;opacity:0;animation:floatUp 1.4s ease-out forwards}
+    @keyframes floatUp{
+      0%{opacity:0;transform:translate(-50%,0) scale(0.7)}
+      25%{opacity:1}
+      100%{opacity:0;transform:translate(-50%,-140px) scale(1.5)}
+    }
+    /* efeito geral de desvirar no final */
+    .card.final-flip{transition:transform 0.6s ease;}
+    /* animação suave de revelação na vitória */
+    .card.win-flip{animation:revealPulse 0.6s ease forwards;}
+    @keyframes revealPulse{
+      0%{transform:rotateY(180deg) scale(0.9);box-shadow:0 0 0 rgba(192,132,252,0.0)}
+      55%{transform:rotateY(180deg) scale(1.05);box-shadow:0 0 18px rgba(192,132,252,0.35)}
+      100%{transform:rotateY(180deg) scale(1);box-shadow:0 6px 18px rgba(120,90,160,0.22)}
+    }
+  </style>
+
+  <script>
+    (function(){
+      const images = ['tela9-1.jpg','tela9-2.jpg','tela9-3.jpg','tela9-4.jpg'];
+      const backImage = 'imagens/tela9fundo.jpg';
+      
+      // duplicar e embaralhar
+      const cards = [...images, ...images].map((img,idx)=>({ id:idx, img:'imagens/'+img, matched:false }));
+      cards.sort(()=>Math.random()-0.5);
+      
+      const gameEl = document.getElementById('memoryGame');
+      const victoryEl = document.getElementById('victory');
+      const burstEl = document.getElementById('heartBurst');
+      
+      let flipped = [];
+      let locked = false;
+      let matchedCount = 0;
+      
+      function createCard(cardData, index){
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.index = index;
+        card.dataset.img = cardData.img;
+        card.innerHTML = `
+          <div class="card-face card-back"><img src="${backImage}" alt="Carta virada"></div>
+          <div class="card-face card-front"><img src="${cardData.img}" alt="Foto do casal"></div>
+        `;
+        card.addEventListener('click', ()=>handleCardClick(card, index));
+        return card;
+      }
+      
+      function handleCardClick(card, index){
+        if(locked) return;
+        if(card.classList.contains('flipped')) return;
+        if(card.classList.contains('matched')) return;
+        
+        card.classList.add('flipped');
+        flipped.push({ card, index, img:card.dataset.img });
+        
+        if(flipped.length === 2){
+          locked = true;
+          checkMatch();
+        }
+      }
+      
+      function checkMatch(){
+        const [first, second] = flipped;
+        
+        if(first.img === second.img){
+          // par encontrado
+          first.card.classList.add('matched');
+          second.card.classList.add('matched');
+          matchedCount++;
+          flipped = [];
+          locked = false;
+          
+          if(matchedCount === images.length){
+            setTimeout(showVictory, 400);
+          }
+        } else {
+          // não é par: desvirar TODAS as cartas não-matcheadas depois de 800ms
+          setTimeout(()=>{
+            document.querySelectorAll('.card.flipped:not(.matched)').forEach(c=>{
+              c.classList.remove('flipped');
+            });
+            flipped = [];
+            locked = false;
+          }, 800);
+        }
+      }
+      
+      function showVictory(){
+        const allCards = Array.from(document.querySelectorAll('.card'));
+        // já viradas: garantir opacidade e matched
+        allCards.filter(c=>c.classList.contains('flipped')).forEach(c=>{
+          c.classList.add('matched');
+          c.style.opacity='1';
+          c.classList.add('win-flip');
+        });
+        // revelação em cascata das que ainda estão para baixo
+        const toFlip = allCards.filter(c=>!c.classList.contains('flipped'));
+        toFlip.forEach((c,i)=>{
+          setTimeout(()=>{
+            c.classList.add('flipped');
+            c.classList.add('matched');
+            c.style.opacity='1';
+            c.classList.add('win-flip');
+          }, i*140);
+        });
+        const totalDelay = toFlip.length * 140 + 650; // tempo para última animação concluir
+        setTimeout(()=>{
+          victoryEl.hidden = false;
+          burstHearts();
+        }, totalDelay);
+      }
+      
+      function burstHearts(){
+        burstEl.innerHTML = '';
+        for(let i=0;i<20;i++){
+          const h = document.createElement('div');
+          h.className = 'heart-float';
+          h.textContent = Math.random() < 0.5 ? '❤️' : '💖';
+          h.style.bottom = '0';
+          h.style.left = (35 + Math.random()*30) + '%';
+          h.style.animationDelay = (Math.random()*0.7).toFixed(2) + 's';
+          burstEl.appendChild(h);
+          setTimeout(()=>h.remove(), 1800);
+        }
+      }
+      
+      // renderizar cartas
+      cards.forEach((cardData, idx)=>{
+        gameEl.appendChild(createCard(cardData, idx));
+      });
+    })();
+  </script>
+</body>
+</html>

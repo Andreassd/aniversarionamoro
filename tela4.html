@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tela 4 — Mês 3: Quebra-cabeça</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <h1>Mês 3</h1>
+  <div class="container">
+    <p class="intro">Dentre os vários momentos que passamos juntos, um dos meus preferidos é quando ficamos de bobeira, brincando e rindo pelas coisas mais bobas possíveis, hehehe.
+    Então quero que você monte um desses momentos para passar para o próximo mês.</p>
+
+    <div class="puzzle-wrapper">
+      <div id="board" class="board" data-size="3" aria-label="Molde do quebra-cabeça"></div>
+      <div id="pieces" class="pieces" aria-label="Peças embaralhadas"></div>
+    </div>
+
+    <p id="completeMsg" class="complete-message" hidden>Perfeito! Você montou o momento ❤️</p>
+
+    <div class="navegacao">
+      <a href="tela3.html" class="nav-btn">Voltar</a>
+      <a href="tela5.html" class="nav-btn locked" id="nextBtn" aria-disabled="true" hidden>Próxima</a>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const SIZE = 3; // 3x3
+      const imgSrcJpg = 'imagens/tela4.jpg';
+      const imgSrcPng = 'imagens/tela4.png';
+      const img = new Image();
+      // prefer jpg, fallback to png if not found
+      img.src = imgSrcJpg;
+      img.onerror = () => { img.src = imgSrcPng; };
+
+      const board = document.getElementById('board');
+      const piecesContainer = document.getElementById('pieces');
+      const completeMsg = document.getElementById('completeMsg');
+      const nextBtn = document.getElementById('nextBtn');
+
+      function shuffle(array){
+        for(let i = array.length-1;i>0;i--){
+          const j = Math.floor(Math.random()*(i+1));
+          [array[i],array[j]] = [array[j],array[i]];
+        }
+        return array;
+      }
+
+      img.onload = () => {
+        const pieceW = Math.floor(img.width / SIZE);
+        const pieceH = Math.floor(img.height / SIZE);
+
+        // create slots
+        board.style.gridTemplateColumns = `repeat(${SIZE}, 1fr)`;
+        board.innerHTML = '';
+        for(let r=0;r<SIZE;r++){
+          for(let c=0;c<SIZE;c++){
+            const slot = document.createElement('div');
+            slot.className = 'slot';
+            slot.dataset.index = r*SIZE + c;
+            slot.dataset.occupied = '';
+            slot.addEventListener('dragover', e => e.preventDefault());
+            slot.addEventListener('drop', onDropSlot);
+            board.appendChild(slot);
+          }
+        }
+
+        // create piece images by cropping via canvas
+        const pieces = [];
+        for(let r=0;r<SIZE;r++){
+          for(let c=0;c<SIZE;c++){
+            const canvas = document.createElement('canvas');
+            canvas.width = pieceW; canvas.height = pieceH;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, c*pieceW, r*pieceH, pieceW, pieceH, 0,0,pieceW,pieceH);
+            const dataUrl = canvas.toDataURL();
+            const idx = r*SIZE + c;
+            pieces.push({idx, dataUrl});
+          }
+        }
+
+        // place pieces into slots in shuffled order (so board shows scrambled pieces)
+        const order = shuffle(pieces.map(p=>p.idx));
+        const slots = Array.from(board.querySelectorAll('.slot'));
+        for(let i=0;i<slots.length;i++){
+          const slot = slots[i];
+          const p = pieces.find(x=>x.idx===order[i]);
+          const imgEl = document.createElement('img');
+          imgEl.draggable = true;
+          imgEl.className = 'piece';
+          imgEl.src = p.dataUrl;
+          imgEl.dataset.correctIndex = p.idx; // correct index
+          imgEl.dataset.currentIndex = slot.dataset.index; // current
+          imgEl.id = 'piece-'+p.idx+'-'+Math.random().toString(36).slice(2,7);
+          imgEl.addEventListener('dragstart', onDragStart);
+          slot.appendChild(imgEl);
+          // mark occupied and correctness
+          slot.dataset.occupied = (String(slot.dataset.index) === String(imgEl.dataset.correctIndex)) ? 'true' : 'false';
+          if(slot.dataset.occupied==='true') slot.classList.add('correct');
+        }
+
+        // allow dragging between slots
+        function onDragStart(e){
+          const el = e.target;
+          e.dataTransfer.setData('text/plain', el.id);
+          // record origin slot index
+          const originSlot = el.parentElement;
+          e.dataTransfer.setData('origin', originSlot.dataset.index);
+        }
+
+        function onDropSlot(e){
+          e.preventDefault();
+          const dragId = e.dataTransfer.getData('text/plain');
+          const originIndex = e.dataTransfer.getData('origin');
+          const dragged = document.getElementById(dragId);
+          if(!dragged) return;
+          const originSlot = Array.from(board.children).find(s=>s.dataset.index===originIndex);
+          const targetSlot = e.currentTarget;
+          if(originSlot === targetSlot) return;
+
+          // perform swap: get target piece (may be null if empty)
+          const targetPiece = targetSlot.querySelector('.piece');
+
+          // move dragged to target
+          targetSlot.appendChild(dragged);
+          dragged.dataset.currentIndex = targetSlot.dataset.index;
+
+          // if there was a target piece, move it to origin
+          if(targetPiece){
+            originSlot.appendChild(targetPiece);
+            targetPiece.dataset.currentIndex = originSlot.dataset.index;
+          } else {
+            // origin becomes empty
+          }
+
+          // update occupied and correctness classes for both slots
+          [originSlot, targetSlot].forEach(slot => {
+            const piece = slot.querySelector('.piece');
+            if(!piece){ slot.dataset.occupied = ''; slot.classList.remove('correct'); return; }
+            const correct = String(slot.dataset.index) === String(piece.dataset.correctIndex);
+            slot.dataset.occupied = correct ? 'true' : 'false';
+            slot.classList.toggle('correct', correct);
+          });
+
+          checkComplete();
+        }
+
+        function checkComplete(){
+          const slots = Array.from(board.querySelectorAll('.slot'));
+          const allCorrect = slots.length && slots.every(s => s.dataset.occupied === 'true');
+          if(allCorrect){
+            completeMsg.hidden = false;
+            nextBtn.hidden = false;
+            nextBtn.classList.remove('locked');
+            nextBtn.removeAttribute('aria-disabled');
+          } else {
+            completeMsg.hidden = true;
+            nextBtn.hidden = true;
+            nextBtn.classList.add('locked');
+            nextBtn.setAttribute('aria-disabled','true');
+          }
+        }
+
+      };
+    })();
+  </script>
+</body>
+</html>
